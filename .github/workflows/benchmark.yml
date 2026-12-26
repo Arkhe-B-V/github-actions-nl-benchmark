@@ -1,0 +1,44 @@
+name: Runner Benchmark
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '0 7 * * 1'
+
+jobs:
+  ubuntu-latest-baseline:
+    name: GitHub-hosted (ubuntu-latest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: chmod +x scripts/*.sh
+      - name: Verify environment
+        run: ./scripts/verify-isolation.sh
+      - name: Run benchmark
+        run: ./scripts/benchmark.sh "ubuntu-latest"
+
+  arkhe-nl-2x:
+    name: Arkhe Runners NL (nl-2x · €0.002/min)
+    if: vars.ARKHE_APP_INSTALLED == 'true'
+    runs-on: nl-2x
+    steps:
+      - uses: actions/checkout@v4
+      - run: chmod +x scripts/*.sh
+      - name: Verify VM isolation & zero IAM
+        run: ./scripts/verify-isolation.sh
+      - name: Run benchmark
+        run: ./scripts/benchmark.sh "nl-2x"
+
+  arkhe-nl-4x:
+    name: Arkhe Runners NL (nl-4x · €0.004/min)
+    if: vars.ARKHE_APP_INSTALLED == 'true'
+    runs-on: nl-4x
+    steps:
+      - uses: actions/checkout@v4
+      - run: chmod +x scripts/*.sh
+      - name: Verify VM isolation & zero IAM
+        run: ./scripts/verify-isolation.sh
+      - name: Run benchmark
+        run: ./scripts/benchmark.sh "nl-4x"
